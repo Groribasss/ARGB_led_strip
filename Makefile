@@ -26,7 +26,8 @@ C_SOURCES = \
 src/main.c \
 CMSIS/STM32F1xx/Source/system_stm32f1xx.c \
 modules/Source/PWM.c \
-modules/Source/User.c
+modules/Source/User.c \
+modules/Source/DMA.c
 
 ASM_SOURCES = \
 CMSIS/STM32F1xx/Source/startup_stm32f103xb.s
