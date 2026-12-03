@@ -1,6 +1,6 @@
 #include "PWM.h"
 
-bool pwm_config_tim2_ch2(uint16_t psc, uint16_t arr, uint16_t ccr) {
+void pwm_config_tim2_ch2(uint16_t psc, uint16_t arr, uint16_t ccr) {
 	RCC->APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_AFIOEN;
 	RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
 
@@ -27,8 +27,6 @@ bool pwm_config_tim2_ch2(uint16_t psc, uint16_t arr, uint16_t ccr) {
 	TIM2->EGR = TIM_EGR_UG;
 
 	TIM2->SR = 0;
-
-	return true;
 }
 
 void PWM_Start(void) {

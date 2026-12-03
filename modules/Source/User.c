@@ -1,5 +1,7 @@
 #include "User.h"
 
+volatile uint32_t sysTick_ms = 0;
+
 void SystemClock_Config() {
 	RCC->CR |= RCC_CR_HSEON;
 	while (!(RCC->CR & RCC_CR_HSERDY));
@@ -20,4 +22,13 @@ void SystemClock_Config() {
 	while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
 
 	SystemCoreClockUpdate();
+}
+
+void SysTick_Handler(void) {
+    sysTick_ms++;
+}
+
+void delay_ms(uint32_t ms) {
+	uint32_t ticks = sysTick_ms + ms;
+	while (sysTick_ms < ticks) (void)0;
 }

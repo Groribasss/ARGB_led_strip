@@ -27,7 +27,8 @@ src/main.c \
 CMSIS/STM32F1xx/Source/system_stm32f1xx.c \
 modules/Source/PWM.c \
 modules/Source/User.c \
-modules/Source/DMA.c
+modules/Source/DMA.c \
+modules/Source/ARGB.c
 
 ASM_SOURCES = \
 CMSIS/STM32F1xx/Source/startup_stm32f103xb.s
@@ -60,4 +61,8 @@ $(BUILD_DIR):
 		mkdir $@
 
 clean:
-		rm -rf $(BUILD_DIR)
+ifeq ($(OS),Windows_NT)
+	if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
+else
+	rm -rf $(BUILD_DIR)
+endif
