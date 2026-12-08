@@ -162,5 +162,5 @@ extern ARGB argbRedLimeBlue[50];
 
 extern ARGB argbFuchsiaRedYellowLimeBlue[50];
 
-void fill_led_arr_bits(ARGB* ledArrBytes, uint16_t* ledArrBits);
+void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits);
 void led_shift(uint16_t *ledArrBits);

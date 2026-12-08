@@ -34,7 +34,7 @@ static void byte_to_bits(uint8_t byte, uint16_t* res) {
 	}
 }
 
-void fill_led_arr_bits(ARGB* ledArrBytes, uint16_t* ledArrBits) {
+void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits) {
 	for (int i = 0; i < 50; i++) {
 		for (int j = 0; j < 3; j++) {
 			byte_to_bits(ledArrBytes[i][j], &ledArrBits[(24 * i) + (8 * j)]);

@@ -14,7 +14,7 @@ int main(void) {
 
 	fill_led_arr_bits(argbRedLimeBlue, ledBits);
 
-	DMA_TIM2_CH2_Init(ledBits, 1440);
+	DMA_TIM2_CH2_Init(ledBits, DATA_BITS + RESET_BITS);
 	PWM_Start();
 
 	while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
@@ -24,11 +24,25 @@ int main(void) {
 	PWM_Stop();
 
 	while(1) {
+		// delay_ms(2000);
+		// fill_led_arr_bits(argbFuchsiaRedYellowLimeBlue, ledBits);
+
+		// DMA_TIM2_CH2_Init(ledBits, 1440);
+
 		// PWM_Start();
 		// while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
 		// delay_ms(1);
 		// PWM_Stop();
-		// delay_ms(2000);
+
+
+		// delay_ms(500);
 		// led_shift(ledBits);
+
+		// DMA_TIM2_CH2_Init(ledBits, 1440);
+
+		// PWM_Start();
+		// while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
+		// delay_ms(1);
+		// PWM_Stop();
 	}
 }

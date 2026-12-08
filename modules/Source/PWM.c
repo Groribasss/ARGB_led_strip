@@ -30,11 +30,14 @@ void pwm_config_tim2_ch2(uint16_t psc, uint16_t arr, uint16_t ccr) {
 }
 
 void PWM_Start(void) {
-    TIM2->CNT = 0;
     TIM2->CR1 |= TIM_CR1_CEN;
 }
 
 void PWM_Stop(void) {
-	TIM2->CNT = 0;
+	GPIOA->CRL &= ~(GPIO_CRL_MODE1 | GPIO_CRL_CNF1);
+    GPIOA->CRL |= GPIO_CRL_MODE1_1;
+
+    GPIOA->BRR = (1U << 1);
+	
 	TIM2->CR1 &= ~(TIM_CR1_CEN);
 }
