@@ -41,14 +41,13 @@ typedef uint8_t grbByte[8];
 #define salmon            {128, 250, 114}
 #define dark_salmon       {150, 233, 122}
 #define light_salmon      {160, 255, 122}
-#define crimson           {20,  220, 60}
 #define fire_brick        {34,  178, 34}
-#define dark_red          {0,   139, 0}
+
 
 
 // Pink tones
 #define pink              {192, 255, 203}
-#define light_pink        {182, 255, 193}
+#define light_pink        {153, 255, 238}
 #define hot_pink          {105, 255, 180}
 #define deep_pink         {20,  255, 147}
 #define medium_violet_red {21,  199, 133}
@@ -58,14 +57,11 @@ typedef uint8_t grbByte[8];
 // Orange tones
 #define coral             {127, 255, 80}
 #define tomato            {99,  255, 71}
-#define orange_red        {69,  255, 0}
 #define dark_orange       {140, 255, 0}
-#define orange            {165, 255, 0}
 
 
 // Yellow tones
 #define gold                  {215, 255, 0}
-#define light_yellow           {255, 255, 224}
 #define lemon_chiffon          {250, 255, 205}
 #define light_goldenrod_yellow {250, 250, 210}
 #define papaya_whip            {239, 255, 213}
@@ -158,9 +154,22 @@ typedef uint8_t grbByte[8];
 #define dark_blue          {0,   0,   139}
 #define midnight_blue      {25,  25,  112}
 
-extern ARGB argbRedLimeBlue[50];
+// Own
+#define crimson				{0, 212, 255}
+#define light_yellow        {180, 255, 30}
+#define orange_red        	{75,  215, 0}
+#define orange            	{42, 180, 0}
+#define red_orange			{20, 140, 0}
+#define red_warm          	{7, 100, 0}
+#define red_pure			{0, 65, 0}
+#define red_dark			{0, 35, 0}
+#define red_end				{0, 14, 0}
 
+
+extern ARGB argbRedLimeBlue[50];
 extern ARGB argbFuchsiaRedYellowLimeBlue[50];
+extern ARGB argbCometFire[50];
+extern ARGB argbCometNeon[50];
 
 void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits);
 void led_shift(uint16_t *ledArrBits);

@@ -4,18 +4,46 @@
 #include "DMA.h"
 #include "ARGB.h"
 
-uint16_t ledBits[DATA_BITS + RESET_BITS];
+#include <stdbool.h>
+#include <string.h>
+
+uint16_t ledBitsFirst[DATA_BITS + RESET_BITS];
+uint16_t ledBitsSecond[DATA_BITS + RESET_BITS];
+volatile bool button_mode_change = false;
+
+uint16_t* workBuf = ledBitsFirst;
+uint16_t* prepBuf = ledBitsSecond;
+uint16_t* tempBuf;
+
+void EXTI0_IRQHandler(void) {
+	if (EXTI->PR == EXTI_PR_PR0) {
+		EXTI->PR = EXTI_PR_PR0;
+
+		if (!period_timer(periodT, sysTick_ms, 500)) button_mode_change = true;
+	}
+}
+
+void prep_frame_shift(uint16_t* dst, uint16_t* src) {
+	memcpy(dst, src, sizeof(ledBitsFirst));
+	led_shift(dst);
+}
 
 int main(void) {
 	SystemClock_Config(); // now its making 72 MHz
 	SysTick_Config(SystemCoreClock / 1000U);
-
 	pwm_config_tim2_ch2(0, 89, 0); // TIM2 CH2 PWM Init
+	button_Init();
 
-	fill_led_arr_bits(argbRedLimeBlue, ledBits);
+	uint16_t* workBuf = ledBitsFirst;
+	uint16_t* prepBuf = ledBitsSecond;
+	uint16_t* tempBuf;
 
-	DMA_TIM2_CH2_Init(ledBits, DATA_BITS + RESET_BITS);
+	fill_led_arr_bits(argbCometNeon, prepBuf);
+
+	DMA_TIM2_CH2_Init(prepBuf, DATA_BITS + RESET_BITS);
 	PWM_Start();
+
+	prep_frame_shift(workBuf, prepBuf);
 
 	while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
 
@@ -24,25 +52,22 @@ int main(void) {
 	PWM_Stop();
 
 	while(1) {
-		// delay_ms(2000);
-		// fill_led_arr_bits(argbFuchsiaRedYellowLimeBlue, ledBits);
+		if (button_mode_change) {fill_led_arr_bits(argbCometFire, workBuf); button_mode_change = false;}
 
-		// DMA_TIM2_CH2_Init(ledBits, 1440);
+		delay_ms(500);
 
-		// PWM_Start();
-		// while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
-		// delay_ms(1);
-		// PWM_Stop();
+		DMA_TIM2_CH2_Init(workBuf, 1440);
 
+		PWM_Start();
 
-		// delay_ms(500);
-		// led_shift(ledBits);
+		prep_frame_shift(prepBuf, workBuf);
 
-		// DMA_TIM2_CH2_Init(ledBits, 1440);
+		while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
+		delay_ms(1);
+		PWM_Stop();
 
-		// PWM_Start();
-		// while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
-		// delay_ms(1);
-		// PWM_Stop();
+		tempBuf = workBuf;
+		workBuf = prepBuf;
+		prepBuf = tempBuf;
 	}
 }

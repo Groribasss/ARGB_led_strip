@@ -26,6 +26,18 @@ ARGB argbFuchsiaRedYellowLimeBlue[50] = {
 	fuchsia, red, yellow, lime, blue
 };
 
+ARGB argbCometFire[50] = {
+	khaki, light_yellow, dark_orange, orange_red, orange,
+	red_orange, red_warm, red_pure, red_dark, red_end,
+};
+
+ARGB argbCometNeon[50] = {
+	light_pink, light_pink, light_pink, crimson, crimson,
+	crimson, crimson, crimson, crimson, crimson, crimson,
+	crimson, crimson, crimson, crimson, indigo, indigo,
+	indigo, indigo, indigo,
+};
+
 static void byte_to_bits(uint8_t byte, uint16_t* res) {
 	for (int i = 0; i < 8; i++) {
 		uint8_t temp = byte & (1 << (7 - i));
