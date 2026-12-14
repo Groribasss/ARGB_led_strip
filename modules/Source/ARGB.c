@@ -27,7 +27,7 @@ ARGB argbFuchsiaRedYellowLimeBlue[50] = {
 };
 
 ARGB argbCometFire[50] = {
-	khaki, light_yellow, dark_orange, orange_red, orange,
+	/*khaki, */light_yellow, dark_orange, orange_red, orange,
 	red_orange, red_warm, red_pure, red_dark, red_end,
 };
 

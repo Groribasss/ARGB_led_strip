@@ -16,10 +16,13 @@ uint16_t* prepBuf = ledBitsSecond;
 uint16_t* tempBuf;
 
 void EXTI0_IRQHandler(void) {
-	if (EXTI->PR == EXTI_PR_PR0) {
+	static uint32_t last_press_time = 0;
+	if (EXTI->PR & EXTI_PR_PR0) {
 		EXTI->PR = EXTI_PR_PR0;
 
-		if (!period_timer(periodT, sysTick_ms, 500)) button_mode_change = true;
+		if (period_timer(&last_press_time, sysTick_ms, 50)) {
+			button_mode_change = true;
+		}
 	}
 }
 
@@ -54,7 +57,7 @@ int main(void) {
 	while(1) {
 		if (button_mode_change) {fill_led_arr_bits(argbCometFire, workBuf); button_mode_change = false;}
 
-		delay_ms(500);
+		delay_ms(80);
 
 		DMA_TIM2_CH2_Init(workBuf, 1440);
 
