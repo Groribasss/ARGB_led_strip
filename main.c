@@ -40,8 +40,9 @@ int main(void) {
 	uint16_t* workBuf = ledBitsFirst;
 	uint16_t* prepBuf = ledBitsSecond;
 	uint16_t* tempBuf;
+	uint8_t presetColorChoice = 0;
 
-	fill_led_arr_bits(argbCometNeon, prepBuf);
+	fill_led_arr_bits(argbCommetArray[presetColorChoice], prepBuf);
 
 	DMA_TIM2_CH2_Init(prepBuf, DATA_BITS + RESET_BITS);
 	PWM_Start();
@@ -55,7 +56,12 @@ int main(void) {
 	PWM_Stop();
 
 	while(1) {
-		if (button_mode_change) {fill_led_arr_bits(argbCometFire, workBuf); button_mode_change = false;}
+		if (button_mode_change) {
+			if (presetColorChoice > 2) presetColorChoice = 0;
+			else presetColorChoice++;
+			fill_led_arr_bits(argbCommetArray[presetColorChoice], workBuf); 
+			button_mode_change = false;
+		}
 
 		delay_ms(80);
 

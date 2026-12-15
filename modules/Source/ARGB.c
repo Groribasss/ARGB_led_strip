@@ -27,15 +27,23 @@ ARGB argbFuchsiaRedYellowLimeBlue[50] = {
 };
 
 ARGB argbCometFire[50] = {
-	/*khaki, */light_yellow, dark_orange, orange_red, orange,
+	/*khaki, */light_yellow, orange_dark, orange_light, orange,
 	red_orange, red_warm, red_pure, red_dark, red_end,
 };
 
+ARGB argbCometIce[50] = {
+	/*white_ice, */blue_light, blue_sky_light, blue_pure, azure_saturated,
+	blue_navy, navy_light, navy_deep, navy_dark, navy_end,
+};
+
 ARGB argbCometNeon[50] = {
-	light_pink, light_pink, light_pink, crimson, crimson,
-	crimson, crimson, crimson, crimson, crimson, crimson,
-	crimson, crimson, crimson, crimson, indigo, indigo,
-	indigo, indigo, indigo,
+	/*white_neon, */pink_light, fuxia_saturated, crimson, purple_red,
+	purple_light, prple, purple_dark, indigo, purple_end,
+};
+
+ARGB argbCometEmerald[50] = {
+	/*white_mint, */turquoise_light, turquoise_green_light, emerald_turquoise, emerald_saturated,
+	green_light, green_pure, green_grass, green_dark, green_end,
 };
 
 static void byte_to_bits(uint8_t byte, uint16_t* res) {
