@@ -4,6 +4,8 @@ volatile uint32_t sysTick_ms = 0;
 
 volatile uint32_t* periodT = 0;
 
+uint32_t random_state = 0xA341316CU;
+
 void SystemClock_Config() {
 	RCC->CR |= RCC_CR_HSEON;
 	while (!(RCC->CR & RCC_CR_HSERDY));
@@ -58,4 +60,11 @@ bool period_timer(uint32_t *t, uint32_t now, uint32_t per) {
 	if (now < *t) return false;
 	*t = (now > *t + per) ? (now + per) : *t + per;
 	return true;
+}
+
+uint32_t xorshift32() {
+	random_state ^= random_state << 13;
+	random_state ^= random_state >> 17;
+	random_state ^= random_state << 5;
+	return random_state;
 }

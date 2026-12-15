@@ -1,4 +1,5 @@
 #include "ARGB.h"
+#include "User.h"
 
 ARGB argbRedLimeBlue[50] = {
 	red,	lime,	blue,	red,	lime,
@@ -81,4 +82,32 @@ void led_shift(uint16_t *ledArrBits) {
 	}
 
 	memcpy(&ledArrBits[0 * 24], tempPrev, 48);
+}
+
+ARGB *argbCommetArray[4] = {
+	argbCometFire, argbCometIce, argbCometNeon, argbCometEmerald
+};
+
+//Twinkle
+twinkleStruct twinkle[LEDS];
+
+void twinkle_update(ARGB leds[LEDS]) {
+	for (int i = 0; i < LEDS; i++) {
+		if (twinkle[i].brightness == 0) {
+			if (xorshift32() % 150 == 0) {
+				twinkle[i].peak = 100U + (xorshift32() % 136);
+				twinkle[i].brightness += 24U;
+				twinkle[i].direction = true;
+			}
+		}
+		else {
+			uint8_t next = (twinkle[i].direction) ? (twinkle[i].brightness + 24U) : (twinkle[i].brightness - 3U);
+			if (next >= twinkle[i].peak) {twinkle[i].brightness = twinkle[i].peak; twinkle[i].direction = false;}
+			else if (twinkle[i].peak <= 6U) twinkle[i].peak = 0;
+			else twinkle[i].peak = next;
+		}
+		leds[i][0] = twinkle[i].brightness;
+		leds[i][1] = twinkle[i].brightness;
+		leds[i][2] = twinkle[i].brightness;
+	}
 }

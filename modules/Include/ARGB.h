@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stm32f1xx.h"
+#include <stdbool.h>
 #include <string.h>
 
 #define LEDS 50
@@ -9,6 +10,13 @@
 
 typedef uint8_t ARGB[3];	// 0 - Green, 1 - Red, 2 - Blue
 typedef uint8_t grbByte[8];
+
+typedef struct {
+	uint8_t brightness;
+	bool direction;
+	uint8_t peak;
+}twinkleStruct;
+extern twinkleStruct twinkle[LEDS];
 
 
 // Формат: {G, R, B}
@@ -87,9 +95,8 @@ extern ARGB argbCometIce[50];
 extern ARGB argbCometNeon[50];
 extern ARGB argbCometEmerald[50];
 
-ARGB *argbCommetArray[4] = {
-	argbCometFire, argbCometIce, argbCometNeon, argbCometEmerald
-};
+extern ARGB *argbCommetArray[4];
 
 void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits);
 void led_shift(uint16_t *ledArrBits);
+void twinkle_update(ARGB leds[LEDS]);
