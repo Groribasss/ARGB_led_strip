@@ -91,7 +91,7 @@ ARGB *argbCommetArray[4] = {
 //Twinkle
 twinkleStruct twinkle[LEDS];
 
-void twinkle_update(ARGB leds[LEDS]) {
+void twinkle_update(ARGB leds[LEDS], colorPrior pri) {
 	for (int i = 0; i < LEDS; i++) {
 		if (twinkle[i].brightness == 0) {
 			if (xorshift32() % 150 == 0) {
@@ -106,8 +106,8 @@ void twinkle_update(ARGB leds[LEDS]) {
 			else if (twinkle[i].peak <= 6U) twinkle[i].peak = 0;
 			else twinkle[i].peak = next;
 		}
-		leds[i][0] = twinkle[i].brightness;
-		leds[i][1] = twinkle[i].brightness;
-		leds[i][2] = twinkle[i].brightness;
+		leds[i][0] = (pri == GREEN) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
+		leds[i][1] = (pri == RED) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
+		leds[i][2] = (pri == BLUE) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
 	}
 }

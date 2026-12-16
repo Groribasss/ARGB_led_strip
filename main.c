@@ -7,9 +7,17 @@
 #include <stdbool.h>
 #include <string.h>
 
+typedef enum {
+	COMET, 
+	TWINKLE,
+	ARGB_MODE_COUNT
+}ARGBMode;
+uint8_t ARGB_mode_delay[(uint8_t)ARGB_MODE_COUNT] = {80, 20};
+
 uint16_t ledBitsFirst[DATA_BITS + RESET_BITS];
 uint16_t ledBitsSecond[DATA_BITS + RESET_BITS];
 volatile bool button_mode_change = false;
+volatile bool button_hold = false;
 ARGB twinkleARGB[50];
 
 uint16_t* workBuf = ledBitsFirst;
@@ -23,6 +31,7 @@ void EXTI0_IRQHandler(void) {
 
 		if (period_timer(&last_press_time, sysTick_ms, 50)) {
 			button_mode_change = true;
+			button_hold = true;
 		}
 	}
 }
@@ -32,9 +41,9 @@ void prep_frame_shift(uint16_t* dst, uint16_t* src) {
 	led_shift(dst);
 }
 
-void prep_frame_twinkle(uint16_t* dst, uint16_t* src) {
+void prep_frame_twinkle(uint16_t* dst, uint16_t* src, colorPrior pri) {
 	memcpy(dst, src, sizeof(ledBitsFirst));
-	twinkle_update(twinkleARGB);
+	twinkle_update(twinkleARGB, pri);
 	fill_led_arr_bits(twinkleARGB, dst);
 }
 
@@ -48,8 +57,11 @@ int main(void) {
 	uint16_t* prepBuf = ledBitsSecond;
 	uint16_t* tempBuf;
 	uint8_t presetColorChoice = 1;
+	uint8_t delayValue = 20;
+	colorPrior colPri = GREEN;
+	ARGBMode mode = TWINKLE;
+	static uint32_t last_hold_time = 0;
 
-	//fill_led_arr_bits(argbCommetArray[0], prepBuf);
 	fill_led_arr_bits(argbCommetArray[0], prepBuf);
 
 	DMA_TIM2_CH2_Init(prepBuf, DATA_BITS + RESET_BITS);
@@ -70,7 +82,7 @@ int main(void) {
 		// 	button_mode_change = false;
 		// }
 
-		// delay_ms(80);
+		// delay_ms(delayValue);
 
 		// DMA_TIM2_CH2_Init(workBuf, 1440);
 
@@ -88,13 +100,49 @@ int main(void) {
 
 		//TEST
 
-		delay_ms(20);
+		if (button_mode_change) {
+			switch(mode) {
+			case COMET:
+				if (presetColorChoice > 2) presetColorChoice = 0;
+				prep_frame_shift(prepBuf, workBuf);
+				break;
+			case TWINKLE:
+				if (colPri >= COLOR_PRIOR_COUNT) colPri = GREEN;
+				prep_frame_twinkle(prepBuf, workBuf, colPri++);
+				break;
+			case ARGB_MODE_COUNT:
+				if (presetColorChoice > 2) presetColorChoice = 0;
+				prep_frame_shift(prepBuf, workBuf);
+				break;
+		}
+			button_mode_change = false;
+		}
+		if (button_hold) {
+			if (GPIOA->IDR & GPIO_ODR_ODR0) {
+				if (period_timer(&last_hold_time, sysTick_ms, 1000)) {
+					if ((mode + 1) >= ARGB_MODE_COUNT) mode = COMET;
+					else mode++;
+					delayValue = ARGB_mode_delay[(uint8_t)mode];
+				}
+			}
+		}
+
+		delay_ms(delayValue);
 
 		DMA_TIM2_CH2_Init(workBuf, 1440);
 
 		PWM_Start();
-
-		prep_frame_twinkle(prepBuf, workBuf);
+		switch(mode) {
+			case COMET:
+				prep_frame_shift(prepBuf, workBuf);
+				break;
+			case TWINKLE:
+				prep_frame_twinkle(prepBuf, workBuf, colPri);
+				break;
+			case ARGB_MODE_COUNT:
+				prep_frame_shift(prepBuf, workBuf);
+				break;
+		}
 
 		while (!(DMA1->ISR & DMA_ISR_TCIF7)) {}
 		delay_ms(1);

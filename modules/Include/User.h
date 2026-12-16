@@ -4,7 +4,6 @@
 #include <stdbool.h>
 
 extern volatile uint32_t sysTick_ms;
-extern volatile bool button_mode_change;
 extern volatile uint32_t* periodT;
 extern uint32_t random_state;
 

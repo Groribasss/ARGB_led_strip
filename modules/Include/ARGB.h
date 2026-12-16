@@ -17,6 +17,9 @@ typedef struct {
 	uint8_t peak;
 }twinkleStruct;
 extern twinkleStruct twinkle[LEDS];
+typedef enum {
+	GREEN, RED, BLUE, COLOR_PRIOR_COUNT
+}colorPrior;
 
 
 // Формат: {G, R, B}
@@ -99,4 +102,4 @@ extern ARGB *argbCommetArray[4];
 
 void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits);
 void led_shift(uint16_t *ledArrBits);
-void twinkle_update(ARGB leds[LEDS]);
+void twinkle_update(ARGB leds[LEDS], colorPrior pri);
