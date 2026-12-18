@@ -54,9 +54,9 @@ void button_Init() {
 	NVIC_EnableIRQ(EXTI0_IRQn);
 }
 
-bool period_timer(uint32_t *t, uint32_t now, uint32_t per) {
+bool period_timer(uint32_t *t, uint32_t now, uint32_t per, bool first_state) {
 	if (now + per < *t) *t = 0;
-	if (*t == 0) {*t = now + per; return true;}
+	if (*t == 0) {*t = now + per; return first_state;}
 	if (now < *t) return false;
 	*t = (now > *t + per) ? (now + per) : *t + per;
 	return true;

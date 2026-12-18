@@ -29,7 +29,7 @@ void EXTI0_IRQHandler(void) {
 	if (EXTI->PR & EXTI_PR_PR0) {
 		EXTI->PR = EXTI_PR_PR0;
 
-		if (period_timer(&last_press_time, sysTick_ms, 50)) {
+		if (period_timer(&last_press_time, sysTick_ms, 50, true)) {
 			button_mode_change = true;
 			button_hold = true;
 		}
@@ -104,11 +104,13 @@ int main(void) {
 			switch(mode) {
 			case COMET:
 				if (presetColorChoice > 2) presetColorChoice = 0;
+				fill_led_arr_bits(argbCommetArray[presetColorChoice++], workBuf);
 				prep_frame_shift(prepBuf, workBuf);
 				break;
 			case TWINKLE:
-				if (colPri >= COLOR_PRIOR_COUNT) colPri = GREEN;
-				prep_frame_twinkle(prepBuf, workBuf, colPri++);
+				if (colPri >= BLUE) colPri = GREEN;
+				else colPri++;
+				prep_frame_twinkle(prepBuf, workBuf, colPri);
 				break;
 			case ARGB_MODE_COUNT:
 				if (presetColorChoice > 2) presetColorChoice = 0;
@@ -117,14 +119,15 @@ int main(void) {
 		}
 			button_mode_change = false;
 		}
-		if (button_hold) {
-			if (GPIOA->IDR & GPIO_ODR_ODR0) {
-				if (period_timer(&last_hold_time, sysTick_ms, 1000)) {
+		else if (button_hold) {
+			if (GPIOA->IDR & GPIO_IDR_IDR0) {
+				if (period_timer(&last_hold_time, sysTick_ms, 1500, false)) {
 					if ((mode + 1) >= ARGB_MODE_COUNT) mode = COMET;
 					else mode++;
 					delayValue = ARGB_mode_delay[(uint8_t)mode];
+					button_hold = false;
 				}
-			}
+			} else button_hold = false;
 		}
 
 		delay_ms(delayValue);

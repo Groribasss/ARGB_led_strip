@@ -3,10 +3,15 @@
 #include "stm32f1xx.h"
 #include <stdbool.h>
 #include <string.h>
+#include <math.h>
+#include <stdint.h>
 
 #define LEDS 50
 #define RESET_BITS 240
 #define DATA_BITS (LEDS * 24)
+#define TWINKLE_BRIGHTNESS_INCREASE_RATE		20
+
+#define PI 3.14159265f
 
 typedef uint8_t ARGB[3];	// 0 - Green, 1 - Red, 2 - Blue
 typedef uint8_t grbByte[8];
@@ -15,6 +20,9 @@ typedef struct {
 	uint8_t brightness;
 	bool direction;
 	uint8_t peak;
+	double col_green;
+	double col_red;
+	double col_blue;
 }twinkleStruct;
 extern twinkleStruct twinkle[LEDS];
 typedef enum {
@@ -97,9 +105,11 @@ extern ARGB argbCometFire[50];
 extern ARGB argbCometIce[50];
 extern ARGB argbCometNeon[50];
 extern ARGB argbCometEmerald[50];
+extern ARGB argbAurora[50];
 
 extern ARGB *argbCommetArray[4];
 
 void fill_led_arr_bits(const ARGB* ledArrBytes, uint16_t* ledArrBits);
 void led_shift(uint16_t *ledArrBits);
 void twinkle_update(ARGB leds[LEDS], colorPrior pri);
+void aurora_update(ARGB argb[LEDS], uint32_t time);

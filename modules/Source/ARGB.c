@@ -47,6 +47,15 @@ ARGB argbCometEmerald[50] = {
 	green_light, green_pure, green_grass, green_dark, green_end,
 };
 
+ARGB argbAurora[50];
+static const uint8_t argb_aurora_palette[4][3] =
+{
+    {180, 0,   20},   // Green
+    {100, 0,  180},   // Cyan
+    { 20, 20, 180},   // Blue
+    { 10, 100, 150}    // Purple
+};
+
 static void byte_to_bits(uint8_t byte, uint16_t* res) {
 	for (int i = 0; i < 8; i++) {
 		uint8_t temp = byte & (1 << (7 - i));
@@ -94,20 +103,51 @@ twinkleStruct twinkle[LEDS];
 void twinkle_update(ARGB leds[LEDS], colorPrior pri) {
 	for (int i = 0; i < LEDS; i++) {
 		if (twinkle[i].brightness == 0) {
-			if (xorshift32() % 150 == 0) {
+			if (xorshift32() % 500 == 0) {
 				twinkle[i].peak = 100U + (xorshift32() % 136);
 				twinkle[i].brightness += 24U;
 				twinkle[i].direction = true;
+				twinkle[i].col_green = (pri == GREEN) ? 10.0 : (double)(xorshift32() % 4);
+				twinkle[i].col_red = (pri == RED) ? 10.0 : (double)(xorshift32() % 4);
+				twinkle[i].col_blue = (pri == BLUE) ? 10.0 : (double)(xorshift32() % 4);
 			}
 		}
 		else {
 			uint8_t next = (twinkle[i].direction) ? (twinkle[i].brightness + 24U) : (twinkle[i].brightness - 3U);
 			if (next >= twinkle[i].peak) {twinkle[i].brightness = twinkle[i].peak; twinkle[i].direction = false;}
-			else if (twinkle[i].peak <= 6U) twinkle[i].peak = 0;
-			else twinkle[i].peak = next;
+			else if (twinkle[i].brightness <= 6U) twinkle[i].brightness = 0;
+			else twinkle[i].brightness = next;
 		}
-		leds[i][0] = (pri == GREEN) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
-		leds[i][1] = (pri == RED) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
-		leds[i][2] = (pri == BLUE) ? twinkle[i].brightness : (twinkle[i].brightness * (xorshift32() % 6) * 0.1);
+		leds[i][0] = (uint8_t)((double)twinkle[i].brightness * (twinkle[i].col_green * 0.1));
+		leds[i][1] = (uint8_t)((double)twinkle[i].brightness * (twinkle[i].col_red * 0.1));
+		leds[i][2] = (uint8_t)((double)twinkle[i].brightness * (twinkle[i].col_blue * 0.1));
+	}
+}
+
+static uint8_t lerp8(uint8_t low, uint8_t high, uint8_t proportion) {
+	return low + (high - low) * proportion / 255;
+}
+
+static void aurora_get_color(uint16_t position, uint8_t *color)
+{
+    uint8_t segment = position / 256U;
+    uint8_t t = position % 256U;
+
+    if (segment > 2U)
+        segment = 2U;
+
+    for (uint8_t i = 0; i < 3; i++)
+    {
+        color[i] = lerp8(
+            argb_aurora_palette[segment][i],
+            argb_aurora_palette[segment + 1U][i],
+            t
+        );
+    }
+}
+
+void aurora_update(ARGB argb[LEDS], uint32_t time) {
+	for (int i = 0; i < LEDS; i++) {
+		
 	}
 }
