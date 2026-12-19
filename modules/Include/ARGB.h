@@ -105,7 +105,6 @@ extern ARGB argbCometFire[50];
 extern ARGB argbCometIce[50];
 extern ARGB argbCometNeon[50];
 extern ARGB argbCometEmerald[50];
-extern ARGB argbAurora[50];
 
 extern ARGB *argbCommetArray[4];
 

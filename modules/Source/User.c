@@ -46,7 +46,7 @@ void button_Init() {
 	AFIO->EXTICR[0] &= ~AFIO_EXTICR1_EXTI0;
 
 	EXTI->FTSR |= EXTI_FTSR_TR0;
-	EXTI->RTSR &= EXTI_RTSR_TR0;
+	EXTI->RTSR &= ~EXTI_RTSR_TR0;
 	EXTI->PR = EXTI_PR_PR0;
 	EXTI->IMR |= EXTI_IMR_MR0;
 
@@ -54,9 +54,9 @@ void button_Init() {
 	NVIC_EnableIRQ(EXTI0_IRQn);
 }
 
-bool period_timer(uint32_t *t, uint32_t now, uint32_t per, bool first_state) {
+bool period_timer(uint32_t *t, uint32_t now, uint32_t per) {
 	if (now + per < *t) *t = 0;
-	if (*t == 0) {*t = now + per; return first_state;}
+	if (*t == 0) {*t = now + per; return true;}
 	if (now < *t) return false;
 	*t = (now > *t + per) ? (now + per) : *t + per;
 	return true;

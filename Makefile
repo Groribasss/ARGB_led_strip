@@ -20,7 +20,8 @@ C_INCLUDES = \
 CFLAGS = $(MCU) $(C_DEFS) $(C_INCLUDES) -O0 -Wall -fdata-sections -ffunction-sections -g -gdwarf-2
 
 LDSCRIPT = STM32F103XB_FLASH.ld
-LDFLAGS = $(MCU) -T$(LDSCRIPT) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--gc-sections --specs=nano.specs
+LDFLAGS = $(MCU) -T$(LDSCRIPT) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--gc-sections --specs=nano.specs --specs=nosys.specs \
+-Wl,--start-group -lc -lm -lgcc -lnosys -Wl,--end-group
 
 C_SOURCES = \
 src/main.c \

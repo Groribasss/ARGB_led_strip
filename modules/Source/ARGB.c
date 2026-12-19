@@ -47,7 +47,6 @@ ARGB argbCometEmerald[50] = {
 	green_light, green_pure, green_grass, green_dark, green_end,
 };
 
-ARGB argbAurora[50];
 static const uint8_t argb_aurora_palette[4][3] =
 {
     {180, 0,   20},   // Green
@@ -130,24 +129,37 @@ static uint8_t lerp8(uint8_t low, uint8_t high, uint8_t proportion) {
 
 static void aurora_get_color(uint16_t position, uint8_t *color)
 {
-    uint8_t segment = position / 256U;
-    uint8_t t = position % 256U;
-
-    if (segment > 2U)
-        segment = 2U;
-
-    for (uint8_t i = 0; i < 3; i++)
-    {
-        color[i] = lerp8(
-            argb_aurora_palette[segment][i],
-            argb_aurora_palette[segment + 1U][i],
-            t
-        );
+    uint8_t segment = position / 256;
+    uint8_t share = share % 256;
+    for (int i = 0; i < 3; i++) {
+    	color[i] = lerp8(argb_aurora_palette[segment][i], argb_aurora_palette[segment + 1][i], share);
     }
 }
 
 void aurora_update(ARGB argb[LEDS], uint32_t time) {
 	for (int i = 0; i < LEDS; i++) {
-		
+		float x = (float)i;
+		float w1, w2, w3;
+		w1 = sinf(x * 0.23f - time * 0.025f);
+		w1 = (w1 < 0) ? 0 : w1;
+		w1 *= w1;
+		w2 = sinf(x * 0.32f - time * 0.018f + 1.5f);
+		w2 = (w2 < 0) ? 0 : w2;
+		w2 *= w2;
+		w3 = sinf(x * 0.12f - time * 0.012f + 3.0f);
+		w3 = (w3 < 0) ? 0 : w3;
+		w3 *= w3;
+
+		float waveSum = 0.55 * w1 + 0.30 * w2 + 0.15  * w3;
+		waveSum = 0.08 + 0.92 * waveSum;
+		uint8_t brightness = (uint8_t)(waveSum * 255.0);
+
+		uint16_t colorFrame = (i * 12U + time * 2U) % 768;
+		uint8_t color[3];
+		aurora_get_color(colorFrame, color);
+
+		argb[i][0] = ((uint16_t)color[0] * brightness) / 255U;
+		argb[i][1] = ((uint16_t)color[1] * brightness) / 255U;
+		argb[i][2] = ((uint16_t)color[2] * brightness) / 255U;
 	}
 }
